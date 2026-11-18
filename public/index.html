@@ -1,37 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102a27">
-  <meta name="description" content="A six-room simulated campus energy and comfort dashboard.">
-  <title>CampusCool AI | Facilities dashboard</title>
+  <meta name="theme-color" id="theme-color" content="#0b121c">
+  <meta name="description" content="A side-by-side simulation of cooling and lighting decisions at a synthetic campus.">
+  <title>CampusCool AI | Campus simulation</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./presenter.css">
   <script type="module" src="./dashboard.mjs"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="shell top-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true">❄</span><span>CampusCool <strong>AI</strong></span></div>
-      <div class="top-label">LIWA UNIVERSITY <span> / </span> FACILITIES DEMO</div>
-      <nav aria-label="Dashboard resources">
-        <button type="button" data-open="evidence">Evidence &amp; data</button>
-        <button type="button" data-open="impact">Impact &amp; assumptions</button>
-        <button type="button" id="theme" aria-label="Dark mode" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☾</span> <span id="theme-label" aria-hidden="true">Dark</span></button>
+      <div class="top-label">LIWA UNIVERSITY</div>
+      <nav aria-label="Presentation controls">
+        <button type="button" id="fullscreen" hidden><span aria-hidden="true">⛶</span> <span id="fullscreen-label">Full screen</span></button>
+        <button type="button" id="details-toggle" aria-controls="analytics" aria-expanded="false">Details</button>
+        <button type="button" id="theme" aria-label="Dark mode" aria-pressed="true"><span id="theme-icon" aria-hidden="true">☀</span> <span id="theme-label" aria-hidden="true">Light</span></button>
       </nav>
     </div>
   </header>
 
   <main class="shell" id="dashboard" aria-busy="true">
-    <section class="hero" aria-labelledby="title">
-      <div><p class="eyebrow"><span class="status-dot"></span> Synthetic campus scenario</p><h1 id="title">Facilities dashboard</h1><p>Cooling and lighting decisions across six campus rooms.</p></div>
-      <button class="primary demo-launch" id="judge" type="button"><span aria-hidden="true">▷</span> <span>Run judge demo</span></button>
-    </section>
     <p id="load-state" role="status">Loading the local campus dataset…</p>
     <div id="workflow" hidden>
+      <section class="scene" aria-labelledby="title">
+        <div class="scene-bar">
+          <div class="moment-links" id="moments" aria-label="Demo scenarios"></div>
+          <span class="scene-data"><span class="status-dot" aria-hidden="true"></span> Synthetic campus simulation</span>
+        </div>
+        <div class="scene-heading">
+          <div><p id="scene-room" class="eyebrow"></p><h1 id="title"></h1></div>
+          <div class="scene-outcome"><strong id="scene-kwh"></strong><span id="scene-kwh-label"></span></div>
+        </div>
+        <div class="stage" aria-label="Simulated room comparison">
+          <article class="stage-room fixed-room">
+            <div class="stage-heading"><h2><span aria-hidden="true"></span>Fixed schedule</h2><strong id="fixed-temp" class="stage-temp"></strong></div>
+            <canvas id="fixed-canvas" width="640" height="320" role="img" aria-label="Cutaway of the room on the fixed schedule"></canvas>
+            <p id="fixed-status" class="stage-status"></p>
+          </article>
+          <article class="stage-room adaptive-room">
+            <div class="stage-heading"><h2><span aria-hidden="true"></span>CampusCool control</h2><strong id="adaptive-temp" class="stage-temp"></strong></div>
+            <canvas id="adaptive-canvas" width="640" height="320" role="img" aria-label="Cutaway of the room with CampusCool control"></canvas>
+            <p id="adaptive-status" class="stage-status"></p>
+          </article>
+        </div>
+        <div class="scene-decision">
+          <div><p id="scene-facts"></p><p id="moment-note"></p></div>
+          <div class="scene-actions">
+            <button class="primary" type="button" id="apply" hidden></button>
+            <button type="button" id="moment-next" hidden></button>
+          </div>
+        </div>
+      </section>
+
       <section class="panel playback" aria-label="Simulation controls">
-        <div class="clock-block"><span class="eyebrow">Simulation clock · GST</span><div><time id="clock"></time><span id="play-state" class="pill"></span></div></div>
+        <div class="clock-block"><div><time id="clock"></time><span class="clock-zone">GST</span><span id="play-state" class="pill"></span></div></div>
         <div class="transport">
           <button type="button" class="square" id="play" aria-label="Play simulation" title="Play simulation">▶</button>
           <button type="button" id="step">Step +15 min</button>
@@ -40,24 +67,26 @@
           <button type="button" id="reset" title="Return to the opening decision and clear actions">Reset</button>
           <label class="toggle"><input type="checkbox" id="auto"><span>Auto</span></label>
         </div>
-        <div class="timeline"><label class="sr-only" for="timeline">Simulation timeline</label><input type="range" id="timeline" min="0" max="672" value="41"><div><span>16 Nov · 00:00</span><span>23 Nov · 00:00</span></div></div>
+        <div class="timeline"><label class="sr-only" for="timeline">Simulation timeline</label><input type="range" id="timeline" min="0" max="672" value="41"></div>
       </section>
 
-      <section class="demo-strip" id="demo-strip" aria-label="Judge demo moments">
-        <div class="moment-links" id="moments"></div>
-        <div class="moment-guide"><p id="moment-note"></p><button class="compact" type="button" id="moment-next" hidden></button></div>
-      </section>
-      <section class="metrics" id="metrics" aria-label="Campus totals"></section>
+      <section id="analytics" class="analytics" aria-labelledby="analytics-title" hidden>
+        <div class="section-title analytics-heading">
+          <h2 id="analytics-title" tabindex="-1">Simulation details</h2>
+          <div><button type="button" data-open="evidence">Evidence &amp; data</button>
+          <button type="button" data-open="impact">Impact &amp; assumptions</button></div>
+        </div>
+        <section class="metrics" id="metrics" aria-label="Campus totals"></section>
 
-      <div class="workspace">
+        <div class="workspace">
         <section class="panel rooms" aria-labelledby="rooms-title">
           <div class="section-title"><h2 id="rooms-title">Campus rooms</h2><span class="count">6 zones</span></div>
           <div id="room-list" class="room-list"></div>
         </section>
         <section class="panel detail" id="room-detail" aria-label="Selected room details"></section>
-      </div>
+        </div>
 
-      <div class="reports">
+        <div class="reports">
         <section class="panel report" aria-labelledby="energy-title">
           <div class="section-title"><div><p class="eyebrow">Simulated results</p><h2 id="energy-title">Daily energy comparison</h2></div><button type="button" id="export" class="compact"><span aria-hidden="true">↓</span> Export CSV</button></div>
           <div id="energy"></div>
@@ -66,9 +95,9 @@
           <div class="section-title"><div><p class="eyebrow">Operations</p><h2 id="log-title">Alert &amp; action log</h2></div></div>
           <div id="activity"></div>
         </section>
-      </div>
+        </div>
+      </section>
     </div>
-    <footer>CampusCool AI <span>·</span> Synthetic data and simulated equipment control <span>·</span> Abu Dhabi local time, UTC+04:00</footer>
   </main>
 
   <dialog id="evidence" aria-labelledby="evidence-title">

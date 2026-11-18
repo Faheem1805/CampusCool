@@ -1,5 +1,6 @@
 import { DEMO_STEPS, STEPS_PER_DAY, RULES, MOMENTS, MODE_LABEL, makeDataset, buildForecast, evaluate,
-  Replay, isoAt, summarize, impact, comparisonCsv } from './model.mjs';
+  Replay, isoAt, summarize, impact, comparisonCsv, evolve, fixedCommand } from './model.mjs';
+import { createRoomScene } from './room-scene.mjs';
 
 const $ = (id) => document.getElementById(id);
 const fixed = (value, digits = 1) => value == null ? '—' : value.toFixed(digits);
@@ -19,6 +20,16 @@ const assumptions = { tariff: 0.30, grid: 0.40, days: 220 };
 const band = { min: 22, max: 25 };
 let dataset, predict, replay, timer;
 let selected = 0, activeMoment = 0;
+const scenes = [['fixed', 'Fixed schedule'], ['adaptive', 'CampusCool control']].map(([id, name]) => ({
+  id, name, draw: createRoomScene($(`${id}-canvas`)),
+}));
+const stories = [
+  { label: 'Class no-show', title: 'The class never arrived', intro: 39 },
+  { label: 'Warm room', title: 'Cool the lab before class', intro: MOMENTS[1].tick },
+  { label: 'Study group', title: 'An unbooked room fills up', intro: MOMENTS[2].tick - 1 },
+  { label: 'Sensor dropout', title: 'The occupancy signal drops', intro: MOMENTS[3].tick },
+];
+const themeKey = 'campuscool-presentation-theme';
 
 function showTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -26,15 +37,16 @@ function showTheme(dark) {
   $('theme-icon').textContent = dark ? '☀' : '☾';
   $('theme-label').textContent = dark ? 'Light' : 'Dark';
   $('theme').title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  $('theme-color').content = dark ? '#0b121c' : '#eef2f6';
 }
 
-let dark = false;
-try { dark = localStorage.getItem('campuscool-theme') === 'dark'; } catch { /* Storage can be disabled. */ }
+let dark = true;
+try { dark = localStorage.getItem(themeKey) !== 'light'; } catch { /* Storage can be disabled. */ }
 showTheme(dark);
 $('theme').onclick = () => {
   dark = !dark;
   showTheme(dark);
-  try { localStorage.setItem('campuscool-theme', dark ? 'dark' : 'light'); } catch { /* The current tab still switches. */ }
+  try { localStorage.setItem(themeKey, dark ? 'dark' : 'light'); } catch { /* The current tab still switches. */ }
 };
 
 const dictionary = {
@@ -118,11 +130,10 @@ function historyMarkup(room, tick, index) {
 function renderRoom(view) {
   const room = dataset.rooms[selected];
   const state = view.rooms[selected];
-  const { row, alert, command, recommended, eligible, manual, hold, recommendation, trigger, demand } = state;
+  const { row, alert, command, recommended, eligible, manual, recommendation, trigger, demand } = state;
   const final = replay.tick === DEMO_STEPS;
   const booked = dataset.booking(row.tick, room.room_id);
   const badge = alert?.key === 'vacancy' ? 'Confirmed vacancy' : alert?.key === 'unexpected' ? 'Unscheduled occupancy' : alert?.key === 'dropout' ? 'Sensor unavailable' : 'Normal';
-  const action = manual ? 'Undo recommendation' : eligible && view.auto ? 'Auto selected' : hold ? 'Switching hold' : eligible ? 'Apply recommendation' : 'No command change';
   const describe = (current) => `${current.setpoint == null ? 'Cooling off' : `${current.setpoint.toFixed(1)} °C setpoint`} · Lights ${current.lights ? 'on' : 'off'}`;
   $('room-detail').innerHTML = `
     <div class="room-heading"><div><p class="eyebrow">${esc(room.room_id)} · ${esc(room.room_type)}</p><h2 id="selected-room">${esc(room.display_name)}</h2></div>
@@ -132,9 +143,8 @@ function renderRoom(view) {
       <div class="observation"><span>Observed occupancy</span><b>${row.occupancy_count == null ? 'Unknown' : `${row.occupancy_count} sensed`}</b><small>${esc(row.quality_flag)} · ${timeLabel(row.tick)} GST</small></div>
       <div class="observation"><span>Observed room conditions</span><b>${climateText(row.indoor_temp_c, '°C')} · ${climateText(row.humidity_pct, '% RH', 0)}</b><small>${climateText(row.illuminance_lux, 'lx measured', 0)} · ${climateText(row.hvac_kw, 'kW HVAC')} + ${climateText(row.lighting_kw, 'kW lights')} prior interval</small></div>
     </div>
-    <div class="decision"><div class="decision-main"><div><span class="eyebrow">Facilities recommendation · simulated</span>
-      <h3>${final ? 'Replay complete' : MODE_LABEL[recommendation]}</h3><p>${final ? 'Scrub back to inspect an earlier decision.' : esc(trigger)}</p></div>
-      <button type="button" class="primary" id="apply" ${!manual && (!eligible || view.auto) ? 'disabled' : ''}>${action}</button></div>
+    <div class="decision"><span class="eyebrow">Facilities recommendation · simulated</span>
+      <h3>${final ? 'Replay complete' : MODE_LABEL[recommendation]}</h3><p>${final ? 'Scrub back to inspect an earlier decision.' : esc(trigger)}</p>
       <div class="decision-foot"><p>${final ? 'Last command' : manual ? 'Operator applied' : 'Active command'} · ${describe(command)}${eligible && !view.auto && !manual ? `<br>Recommended · ${describe(recommended)}` : ''}</p>
       <p>Simulated indoor · Fixed ${fixed(state.baseline.temp)} °C / Controlled ${fixed(state.controlled.temp)} °C${final ? '' : `<br>Near-term cooling need · ${fixed(demand)} kW electrical`}</p></div>
     </div>
@@ -182,52 +192,88 @@ function renderImpact(now) {
       <p><strong>${value.payback == null ? 'No payback under these assumptions' : `${fixed(value.payback, 2)} years simple payback`}</strong></p>` : '<p>Advance through a full weekday to estimate annual impact.</p>'}</section>`;
 }
 
-function renderDemo() {
+function storyBeat(moment, state, tick) {
+  if (activeMoment === 0) {
+    if (tick < 40) return ['The lecture is booked for 10:00.', 40];
+    if (tick < moment.tick) return ['The class has started on paper. The first sensor reading shows zero people.', moment.tick];
+    if (state.mode === 'setback') return ['CampusCool relaxes the setpoint and switches off the lights.', moment.finish];
+    return ['Two valid empty readings confirm vacancy. Apply setback to see the rooms diverge.', moment.finish];
+  }
+  if (activeMoment === 1) {
+    const arrival = moment.tick + 4;
+    if (tick === moment.tick) return ['The 09:00 class is likely. Cooling now can improve comfort at arrival.', tick + 1];
+    if (tick < arrival) return ['Pre-cooling can use extra energy before students arrive.', arrival];
+    return [`At arrival, compare both temperatures with the ${band.min}–${band.max} °C comfort band.`, moment.finish];
+  }
+  if (activeMoment === 2) {
+    if (tick < moment.tick) return ['The room is closed for the evening. Watch the doorway at 19:00.', moment.tick];
+    if (state.mode === 'occupied') return ['CampusCool serves the occupied room after hours.', moment.finish];
+    return ['The sensor detects a study group. Use occupied cooling and lights.', moment.finish];
+  }
+  return [tick < moment.finish ? 'CampusCool follows the schedule until a valid reading returns.' : 'The occupancy sensor is reporting again.', moment.finish];
+}
+
+function renderScene(view) {
+  const { tick } = replay;
+  const room = dataset.rooms[selected];
+  const state = view.rooms[selected];
+  const { row } = state;
   const moment = MOMENTS[activeMoment];
-  $('moments').querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', i === activeMoment));
-  const selectedMoment = moment && dataset.rooms[selected].room_id === moment.room;
-  const next = $('moment-next');
-  next.hidden = !selectedMoment;
-  if (!selectedMoment) {
-    $('moment-note').textContent = 'Select a demo moment to inspect the room and its evidence.';
-    return;
-  }
-  let note = moment.note;
-  let target = moment.finish;
-  if (activeMoment === 0 && replay.tick < moment.tick) {
-    note = replay.tick < 40 ? 'The 10:00 lecture is about to start. Step to the scheduled start and watch for an arrival.' :
-      '10:00 · The class is scheduled and the first valid sample reads zero. Step to confirm vacancy.';
-    target = replay.tick < 40 ? 40 : 41;
-  }
-  if (activeMoment === 0 && replay.tick > moment.tick) {
-    const result = summarize(replay.ledger, moment.tick, Math.min(replay.tick, moment.finish), band, moment.room);
-    note = `Lecture Hall since 10:15 · ${fixed(result.baseline, 2)} fixed vs ${fixed(result.controlled, 2)} controlled kWh · ${signed(result.saved, 2)} kWh saved.`;
-  }
-  if (activeMoment === 1 && replay.tick > moment.tick) {
-    const first = summarize(replay.ledger, moment.tick, moment.tick + 1, band, moment.room);
-    note = `08:00–08:15 · ${signed(first.saved, 2)} kWh saved (fixed minus controlled).`;
-    if (replay.tick >= 132) {
-      const { baseline, controlled } = replay.snapshots[132].rooms[selected];
-      note += ` 09:00 arrival · Fixed ${fixed(baseline.temp)} °C / Controlled ${fixed(controlled.temp)} °C. Comfort band ${band.min}–${band.max} °C.`;
-    }
-  }
-  if (activeMoment === 1 && replay.tick < moment.finish) target = replay.tick <= moment.tick ? moment.tick + 1 : replay.tick < 132 ? 132 : 133;
+  const story = stories[activeMoment];
+  const inStory = room.room_id === moment.room && tick >= story.intro && tick <= moment.finish;
+  const finished = tick === DEMO_STEPS;
+  const booked = dataset.booking(row.tick, room.room_id);
+  const people = row.occupancy_count;
+  const sensed = people == null ? 'Occupancy unknown' : `${people} sensed`;
+  const start = inStory ? Math.min(moment.tick, tick) : 0;
+  const result = summarize(replay.ledger, start, tick, band, room.room_id);
+  $('title').textContent = inStory ? story.title : room.display_name;
+  $('scene-room').textContent = `${room.display_name} · ${room.room_id}`;
+  $('scene-facts').textContent = `${booked ? `${booked.expected_headcount} expected` : 'No booking'} · ${sensed}`;
+  const [note, nextTick] = inStory ? storyBeat(moment, state, tick) : [finished ? 'The replay is complete.' : state.trigger, tick];
   $('moment-note').textContent = note;
-  next.hidden = replay.tick >= target;
-  next.dataset.tick = target;
-  next.textContent = `Advance to ${timeLabel(target)}`;
+  $('scene-kwh').textContent = `${signed(result.saved, 2)} kWh`;
+  $('scene-kwh').classList.toggle('negative', result.saved < 0);
+  $('scene-kwh-label').textContent = result.saved < 0 ? 'net savings · extra energy' : 'net savings';
+  $('scene-kwh').parentElement.title = `Fixed minus controlled energy since ${dayLabel(start)} ${timeLabel(start)} GST`;
+  $('moments').querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-pressed', inStory && i === activeMoment));
+
+  const apply = $('apply');
+  const canApply = state.eligible && !view.auto;
+  const commandText = { setback: 'Apply setback', precool: 'Start pre-cooling', occupied: 'Use occupied settings', fixed: 'Use scheduled settings' };
+  apply.hidden = !state.manual && !canApply;
+  apply.textContent = state.manual ? 'Undo recommendation' : commandText[state.recommendation] ?? '';
+  apply.className = state.manual ? 'secondary' : 'primary';
+  const next = $('moment-next');
+  next.hidden = tick >= nextTick;
+  next.dataset.tick = nextTick;
+  next.textContent = `Advance to ${timeLabel(nextTick)}`;
+  next.className = canApply && !state.manual ? 'secondary' : 'primary';
+
+  for (const scene of scenes) {
+    const baseline = scene.id === 'fixed';
+    const policy = baseline ? state.baseline : state.controlled;
+    const command = baseline ? fixedCommand(room, row.tick) : state.command;
+    const cooling = !finished && evolve(room, policy, row, command).hvac > 0;
+    const degrees = `${fixed(policy.temp)} °C`;
+    const setpoint = command.setpoint == null ? 'Cooling off' : `${fixed(command.setpoint)} °C setpoint`;
+    const lightText = `Lights ${command.lights ? 'on' : 'off'}`;
+    const temp = $(`${scene.id}-temp`);
+    temp.textContent = degrees;
+    temp.classList.toggle('outside', policy.temp < band.min || policy.temp > band.max);
+    $(`${scene.id}-status`).innerHTML = `<span class="${cooling ? 'is-cooling' : ''}">${setpoint}</span><span class="${command.lights ? 'is-on' : ''}">${lightText}</span>`;
+    $(`${scene.id}-canvas`).setAttribute('aria-label', `${room.display_name}, ${scene.name}. ${degrees} indoors. ${setpoint}. ${lightText}. ${sensed}.`);
+    scene.draw({ room: room.room_id, kind: room.room_type, cooling, lights: command.lights, occupants: people,
+      daylight: row.available_daylight_lux, playing: Boolean(timer) });
+  }
 }
 
 function render() {
   const { tick } = replay;
   const view = replay.view();
-  const now = summarize(replay.ledger, 0, tick, band);
-  const events = replay.visibleEvents(view);
-  const resolved = new Map(events.filter((event) => event.kind === 'Resolved').map((event) => [`${event.room}:${event.start}`, event.tick]));
-  const episodes = events.filter((event) => event.kind === 'Alert' && (resolved.get(`${event.room}:${event.start}`) ?? tick + 1) > tick - 96);
-  const occupied = view.rooms.filter(({ row }) => row.occupancy_count > 0).length;
-  const unknown = view.rooms.filter(({ row }) => row.occupancy_count == null).length;
-  $('clock').outerHTML = timeMark(tick).replace('<time', '<time id="clock"');
+  const clock = $('clock');
+  clock.dateTime = isoAt(tick);
+  clock.textContent = `${dayLabel(tick)} · ${timeLabel(tick)}`;
   $('play-state').textContent = timer ? 'Playing' : 'Paused';
   $('play').textContent = timer ? 'Ⅱ' : '▶';
   $('play').title = timer ? 'Pause simulation' : 'Play simulation';
@@ -236,6 +282,19 @@ function render() {
   $('timeline').setAttribute('aria-valuetext', `${dayLabel(tick)} ${timeLabel(tick)} GST`);
   $('auto').checked = view.auto;
   for (const id of ['play', 'step', 'auto']) $(id).disabled = tick >= DEMO_STEPS;
+  renderScene(view);
+  if (!$('analytics').hidden) renderDetails(view);
+  if ($('impact').open) renderImpact(summarize(replay.ledger, 0, tick, band));
+}
+
+function renderDetails(view) {
+  const { tick } = replay;
+  const now = summarize(replay.ledger, 0, tick, band);
+  const events = replay.visibleEvents(view);
+  const resolved = new Map(events.filter((event) => event.kind === 'Resolved').map((event) => [`${event.room}:${event.start}`, event.tick]));
+  const episodes = events.filter((event) => event.kind === 'Alert' && (resolved.get(`${event.room}:${event.start}`) ?? tick + 1) > tick - 96);
+  const occupied = view.rooms.filter(({ row }) => row.occupancy_count > 0).length;
+  const unknown = view.rooms.filter(({ row }) => row.occupancy_count == null).length;
   const metrics = [['Savings %', `${signed(now.percent)}%`], ['kWh saved', signed(now.saved)],
     ['Occupied rooms now', tick === DEMO_STEPS ? '—' : `${occupied} / 6${unknown ? ` · ${unknown} unknown` : ''}`], ['Distinct alert episodes · last 24 h', episodes.length]];
   $('metrics').innerHTML = metrics.map(([label, value], i) => `<div class="metric panel"><p class="metric-label">${label}</p><strong class="${i < 2 && now.saved < 0 ? 'negative' : ''}">${value}</strong></div>`).join('');
@@ -245,13 +304,11 @@ function render() {
       <span class="presence ${state.alert ? 'warn' : ''}">${state.row.occupancy_count == null ? '? Unknown' : state.alert?.key === 'vacancy' ? '⚠ Empty' : `${state.row.occupancy_count} sensed`}</span>
       <span class="type">${esc(room.room_id)} · ${esc(room.room_type)}</span></button>`;
   }).join('');
-  renderDemo();
   renderRoom(view);
   renderEnergy(now);
   $('activity').innerHTML = events.length ? `<ul class="activity-list">${events.slice().reverse().map((event) =>
     `<li><button type="button" data-event-room="${event.room}"><span class="pill ${event.kind === 'Alert' ? 'warn' : 'neutral'}">${event.kind}</span>${timeMark(event.tick)}
       <strong>${esc(dataset.rooms[event.room].display_name)} · ${esc(event.title)}</strong><small>${esc(event.detail)}</small></button></li>`).join('')}</ul>` : '<p class="fine">No alert or action episodes yet.</p>';
-  renderImpact(now);
 }
 
 function pause() {
@@ -277,7 +334,7 @@ function selectMoment(index, beforeStart = false) {
   const moment = MOMENTS[index];
   activeMoment = index;
   selected = dataset.rooms.findIndex((room) => room.room_id === moment.room);
-  move(beforeStart && index === 0 ? 39 : moment.tick);
+  move(beforeStart ? stories[index].intro : moment.tick);
 }
 
 function reset() {
@@ -327,13 +384,12 @@ async function init() {
   dataset = makeDataset(...content);
   predict = buildForecast(dataset);
   replay = new Replay(dataset, predict);
-  $('moments').innerHTML = MOMENTS.map((moment, i) => `<button type="button" data-moment="${i}">${moment.name}</button>`).join('');
+  $('moments').innerHTML = stories.map((story, i) => `<button type="button" data-moment="${i}">${story.label}</button>`).join('');
   initPanels();
   reset();
   $('load-state').hidden = true;
   $('workflow').hidden = false;
   $('dashboard').setAttribute('aria-busy', 'false');
-  $('judge').onclick = () => selectMoment(0, true);
   $('moment-next').onclick = () => move(Number($('moment-next').dataset.tick));
   $('moments').onclick = ({ target }) => {
     const button = target.closest('[data-moment]');
@@ -361,15 +417,30 @@ async function init() {
     $('room-detail').scrollIntoView({ block: 'start' });
     $('room-list').querySelector(`[data-room="${selected}"]`).focus({ preventScroll: true });
   };
-  $('room-detail').onclick = ({ target }) => {
-    if (target.id !== 'apply') return;
-    if (replay.undo(selected) || replay.apply(selected)) {
-      render();
-      $('apply').focus();
+  $('apply').onclick = () => { if (replay.undo(selected) || replay.apply(selected)) render(); };
+  $('details-toggle').onclick = () => {
+    const show = $('analytics').hidden;
+    $('analytics').hidden = !show;
+    $('details-toggle').setAttribute('aria-expanded', show);
+    $('details-toggle').textContent = show ? 'Hide details' : 'Details';
+    if (show) {
+      renderDetails(replay.view());
+      $('analytics-title').focus({ preventScroll: true });
+      $('analytics').scrollIntoView({ block: 'start' });
     }
   };
+  if (document.fullscreenEnabled) {
+    $('fullscreen').hidden = false;
+    $('fullscreen').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+    document.addEventListener('fullscreenchange', () => {
+      $('fullscreen-label').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    });
+  }
   document.querySelectorAll('[data-open]').forEach((button) => {
-    button.onclick = () => $(button.dataset.open).showModal();
+    button.onclick = () => {
+      if (button.dataset.open === 'impact') renderImpact(summarize(replay.ledger, 0, replay.tick, band));
+      $(button.dataset.open).showModal();
+    };
   });
 }
 
