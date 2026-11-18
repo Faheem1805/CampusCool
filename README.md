@@ -21,6 +21,8 @@ The generator uses only the Python standard library. The seed produces five trai
 
 ## 90-second presenter walkthrough
 
+Use the labeled timeline milestones to jump directly to a decision and highlight the current beat. The scenario buttons open the lead-up to each scene.
+
 1. **0:00–0:30 · Monday 16 November, Lecture Hall (R101).** The simulation opens paused at **10:15 GST**, with Auto off. Choose **Class no-show** to rewind to 09:45 and watch the first and second valid zero readings. Click **Apply setback**. CampusCool raises the setpoint to 27.5 °C and the room lights fade. Advance to 11:45 to show **6.60 kWh** saved.
 2. **0:30–0:55 · Tuesday 17 November, Computing Lab (R310), 08:00.** Choose **Warm room** and **Start pre-cooling**. At 08:15, the room has used 2.05 kWh more than fixed. Advance to 09:00. At arrival, fixed is 25.6 °C and controlled is 23.6 °C, against the default 22–25 °C comfort band.
 3. **0:55–1:10 · Wednesday 18 November, Study Studio (R405), 18:45.** Choose **Study group** and advance to 19:00 to see people arrive in both rooms. Nine sensed occupants override the empty timetable. **Use occupied settings** switches on the CampusCool lights. **Sensor dropout** opens Seminar Room (R204) at 11:15 Thursday to show the scheduled fallback.

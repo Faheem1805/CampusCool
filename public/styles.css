@@ -66,7 +66,6 @@ time { font-variant-numeric: tabular-nums; }
 .toggle input { width: 17px; height: 17px; }
 .timeline { min-width: 0; }
 .timeline input { width: 100%; margin: 0; cursor: pointer; }
-.timeline div { display: flex; justify-content: space-between; color: var(--muted); font-size: .73rem; font-weight: 650; }
 .demo-strip { margin: 12px 0; padding: 9px 12px; border: 1px solid #cbdfd0; border-radius: 10px; background: #eaf3e9; }
 .moment-links, .moment-guide { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .moment-links button { min-height: 31px; font-size: .82rem; background: #f8fbf7; }

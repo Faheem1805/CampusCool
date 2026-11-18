@@ -29,6 +29,10 @@ const stories = [
   { label: 'Study group', title: 'An unbooked room fills up', intro: MOMENTS[2].tick - 1 },
   { label: 'Sensor dropout', title: 'The occupancy signal drops', intro: MOMENTS[3].tick },
 ];
+const milestones = [
+  'Vacancy confirmed', 'Pre-cooling window', 'Group arrives', 'Sensor offline',
+].map((label, i) => ({ label, tick: MOMENTS[i].tick, moment: i }));
+milestones.push({ label: 'Replay ends', tick: DEMO_STEPS });
 const themeKey = 'campuscool-presentation-theme';
 
 function showTheme(dark) {
@@ -268,6 +272,36 @@ function renderScene(view) {
   }
 }
 
+function initTimeline() {
+  $('timeline').max = DEMO_STEPS;
+  for (const milestone of milestones) {
+    const position = `${100 * milestone.tick / DEMO_STEPS}%`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = milestone.label;
+    button.title = `${dayLabel(milestone.tick)} · ${timeLabel(milestone.tick)} GST`;
+    button.style.setProperty('--at', position);
+    button.onclick = () => milestone.moment == null ? move(milestone.tick) : selectMoment(milestone.moment);
+    const mark = document.createElement('span');
+    mark.style.setProperty('--at', position);
+    $('timeline-milestones').append(button);
+    $('timeline-track').append(mark);
+    Object.assign(milestone, { button, mark });
+  }
+}
+
+function renderTimeline(tick) {
+  $('timeline').value = tick;
+  $('timeline').setAttribute('aria-valuetext', `${dayLabel(tick)} ${timeLabel(tick)} GST`);
+  $('timeline-control').style.setProperty('--progress', `${100 * tick / DEMO_STEPS}%`);
+  const current = milestones.findLastIndex((milestone) => milestone.tick <= tick);
+  for (const [i, { button, mark }] of milestones.entries()) {
+    mark.dataset.state = button.dataset.state = i < current ? 'passed' : i === current ? 'current' : 'upcoming';
+    if (i === current) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  }
+}
+
 function render() {
   const { tick } = replay;
   const view = replay.view();
@@ -278,8 +312,7 @@ function render() {
   $('play').textContent = timer ? 'Ⅱ' : '▶';
   $('play').title = timer ? 'Pause simulation' : 'Play simulation';
   $('play').setAttribute('aria-label', $('play').title);
-  $('timeline').value = tick;
-  $('timeline').setAttribute('aria-valuetext', `${dayLabel(tick)} ${timeLabel(tick)} GST`);
+  renderTimeline(tick);
   $('auto').checked = view.auto;
   for (const id of ['play', 'step', 'auto']) $(id).disabled = tick >= DEMO_STEPS;
   renderScene(view);
@@ -385,6 +418,7 @@ async function init() {
   predict = buildForecast(dataset);
   replay = new Replay(dataset, predict);
   $('moments').innerHTML = stories.map((story, i) => `<button type="button" data-moment="${i}">${story.label}</button>`).join('');
+  initTimeline();
   initPanels();
   reset();
   $('load-state').hidden = true;

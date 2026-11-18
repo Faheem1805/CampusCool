@@ -67,7 +67,14 @@
           <button type="button" id="reset" title="Return to the opening decision and clear actions">Reset</button>
           <label class="toggle"><input type="checkbox" id="auto"><span>Auto</span></label>
         </div>
-        <div class="timeline"><label class="sr-only" for="timeline">Simulation timeline</label><input type="range" id="timeline" min="0" max="672" value="41"></div>
+        <div class="timeline" id="timeline-control">
+          <div class="timeline-milestones" id="timeline-milestones" role="group" aria-label="Jump to a timeline milestone"></div>
+          <div class="timeline-rail">
+            <div class="timeline-track" id="timeline-track" aria-hidden="true"></div>
+            <label class="sr-only" for="timeline">Simulation timeline</label>
+            <input type="range" id="timeline" min="0" max="672" value="41">
+          </div>
+        </div>
       </section>
 
       <section id="analytics" class="analytics" aria-labelledby="analytics-title" hidden>
