@@ -1,0 +1,7 @@
+room_id,display_name,room_type,capacity,cooling_electrical_kw,lighting_kw,occupied_setpoint_c,setback_setpoint_c,thermal_capacity_kwh_per_c,heat_exchange_kw_per_c,baseline_open_hour,baseline_close_hour,daylight_transmission,task_lux
+R101,Lecture Hall,Lecture hall,90,12,2.4,23.5,27.5,11,0.82,8,18,0.19,350
+R204,Seminar Room,Classroom,32,4.8,0.95,23.5,27.5,5,0.37,8,18,0.42,350
+R310,Computing Lab,Lab,28,8.2,1.3,23,27.5,5.3,0.56,9,18,0.23,500
+R405,Study Studio,Study room,20,3.5,0.7,23.5,27.5,4.8,0.34,9,18,0.47,350
+R502,Faculty Office,Office,12,3.3,0.55,24,28,4.6,0.32,8,17,0.52,350
+R206,Project Room,Classroom,24,4.1,0.8,23.5,27.5,4.5,0.35,8,18,0.33,350

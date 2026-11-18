@@ -1,0 +1,379 @@
+room_id,local_date,start_time,end_time,session_label,expected_headcount
+R101,2026-10-12,10:00,12:00,Foundations lecture,63
+R101,2026-10-12,14:00,15:30,Systems lecture,55
+R204,2026-10-12,09:00,10:30,Seminar,24
+R204,2026-10-12,11:00,12:30,Applied methods,26
+R204,2026-10-12,14:00,16:00,Workshop,22
+R310,2026-10-12,09:00,11:00,Programming practical,22
+R310,2026-10-12,13:00,15:00,Computing lab,21
+R405,2026-10-12,11:00,12:30,Peer tutoring,8
+R405,2026-10-12,15:00,16:00,Study session,11
+R502,2026-10-12,08:30,12:00,Office hours,6
+R502,2026-10-12,13:30,16:30,Faculty work,7
+R206,2026-10-12,09:30,11:00,Project clinic,14
+R206,2026-10-12,13:00,14:30,Design workshop,18
+R101,2026-10-13,10:00,12:00,Foundations lecture,63
+R101,2026-10-13,14:00,15:30,Systems lecture,55
+R204,2026-10-13,09:00,10:30,Seminar,24
+R204,2026-10-13,11:00,12:30,Applied methods,26
+R204,2026-10-13,14:00,16:00,Workshop,22
+R310,2026-10-13,09:00,11:00,Programming practical,22
+R310,2026-10-13,13:00,15:00,Computing lab,21
+R405,2026-10-13,11:00,12:30,Peer tutoring,8
+R405,2026-10-13,15:00,16:00,Study session,11
+R502,2026-10-13,08:30,12:00,Office hours,6
+R502,2026-10-13,13:30,16:30,Faculty work,7
+R206,2026-10-13,09:30,11:00,Project clinic,14
+R206,2026-10-13,13:00,14:30,Design workshop,18
+R101,2026-10-14,10:00,12:00,Foundations lecture,63
+R101,2026-10-14,14:00,15:30,Systems lecture,55
+R204,2026-10-14,09:00,10:30,Seminar,24
+R204,2026-10-14,11:00,12:30,Applied methods,26
+R204,2026-10-14,14:00,16:00,Workshop,22
+R310,2026-10-14,09:00,11:00,Programming practical,22
+R310,2026-10-14,13:00,15:00,Computing lab,21
+R405,2026-10-14,11:00,12:30,Peer tutoring,8
+R502,2026-10-14,08:30,12:00,Office hours,6
+R502,2026-10-14,13:30,16:30,Faculty work,7
+R206,2026-10-14,09:30,11:00,Project clinic,14
+R206,2026-10-14,13:00,14:30,Design workshop,18
+R101,2026-10-15,10:00,12:00,Foundations lecture,63
+R101,2026-10-15,14:00,15:30,Systems lecture,55
+R204,2026-10-15,09:00,10:30,Seminar,24
+R204,2026-10-15,11:00,12:30,Applied methods,26
+R204,2026-10-15,14:00,16:00,Workshop,22
+R310,2026-10-15,09:00,11:00,Programming practical,22
+R310,2026-10-15,13:00,15:00,Computing lab,21
+R405,2026-10-15,11:00,12:30,Peer tutoring,8
+R405,2026-10-15,15:00,16:00,Study session,11
+R502,2026-10-15,08:30,12:00,Office hours,6
+R502,2026-10-15,13:30,16:30,Faculty work,7
+R206,2026-10-15,09:30,11:00,Project clinic,14
+R206,2026-10-15,13:00,14:30,Design workshop,18
+R101,2026-10-16,10:00,12:00,Foundations lecture,63
+R101,2026-10-16,14:00,15:30,Systems lecture,55
+R204,2026-10-16,09:00,10:30,Seminar,24
+R204,2026-10-16,11:00,12:30,Applied methods,26
+R204,2026-10-16,14:00,16:00,Workshop,22
+R310,2026-10-16,09:00,11:00,Programming practical,22
+R310,2026-10-16,13:00,15:00,Computing lab,21
+R405,2026-10-16,11:00,12:30,Peer tutoring,8
+R502,2026-10-16,08:30,12:00,Office hours,6
+R502,2026-10-16,13:30,16:30,Faculty work,7
+R206,2026-10-16,09:30,11:00,Project clinic,14
+R206,2026-10-16,13:00,14:30,Design workshop,18
+R101,2026-10-19,10:00,12:00,Foundations lecture,63
+R101,2026-10-19,14:00,15:30,Systems lecture,55
+R204,2026-10-19,09:00,10:30,Seminar,24
+R204,2026-10-19,11:00,12:30,Applied methods,26
+R204,2026-10-19,14:00,16:00,Workshop,22
+R310,2026-10-19,09:00,11:00,Programming practical,22
+R310,2026-10-19,13:00,15:00,Computing lab,21
+R405,2026-10-19,11:00,12:30,Peer tutoring,8
+R405,2026-10-19,15:00,16:00,Study session,11
+R502,2026-10-19,08:30,12:00,Office hours,6
+R502,2026-10-19,13:30,16:30,Faculty work,7
+R206,2026-10-19,09:30,11:00,Project clinic,14
+R206,2026-10-19,13:00,14:30,Design workshop,18
+R101,2026-10-20,10:00,12:00,Foundations lecture,63
+R101,2026-10-20,14:00,15:30,Systems lecture,55
+R204,2026-10-20,09:00,10:30,Seminar,24
+R204,2026-10-20,11:00,12:30,Applied methods,26
+R204,2026-10-20,14:00,16:00,Workshop,22
+R310,2026-10-20,09:00,11:00,Programming practical,22
+R310,2026-10-20,13:00,15:00,Computing lab,21
+R405,2026-10-20,11:00,12:30,Peer tutoring,8
+R405,2026-10-20,15:00,16:00,Study session,11
+R502,2026-10-20,08:30,12:00,Office hours,6
+R502,2026-10-20,13:30,16:30,Faculty work,7
+R206,2026-10-20,09:30,11:00,Project clinic,14
+R206,2026-10-20,13:00,14:30,Design workshop,18
+R101,2026-10-21,10:00,12:00,Foundations lecture,63
+R101,2026-10-21,14:00,15:30,Systems lecture,55
+R204,2026-10-21,09:00,10:30,Seminar,24
+R204,2026-10-21,11:00,12:30,Applied methods,26
+R204,2026-10-21,14:00,16:00,Workshop,22
+R310,2026-10-21,09:00,11:00,Programming practical,22
+R310,2026-10-21,13:00,15:00,Computing lab,21
+R405,2026-10-21,11:00,12:30,Peer tutoring,8
+R502,2026-10-21,08:30,12:00,Office hours,6
+R502,2026-10-21,13:30,16:30,Faculty work,7
+R206,2026-10-21,09:30,11:00,Project clinic,14
+R206,2026-10-21,13:00,14:30,Design workshop,18
+R101,2026-10-22,10:00,12:00,Foundations lecture,63
+R101,2026-10-22,14:00,15:30,Systems lecture,55
+R204,2026-10-22,09:00,10:30,Seminar,24
+R204,2026-10-22,11:00,12:30,Applied methods,26
+R204,2026-10-22,14:00,16:00,Workshop,22
+R310,2026-10-22,09:00,11:00,Programming practical,22
+R310,2026-10-22,13:00,15:00,Computing lab,21
+R405,2026-10-22,11:00,12:30,Peer tutoring,8
+R405,2026-10-22,15:00,16:00,Study session,11
+R502,2026-10-22,08:30,12:00,Office hours,6
+R502,2026-10-22,13:30,16:30,Faculty work,7
+R206,2026-10-22,09:30,11:00,Project clinic,14
+R206,2026-10-22,13:00,14:30,Design workshop,18
+R101,2026-10-23,10:00,12:00,Foundations lecture,63
+R101,2026-10-23,14:00,15:30,Systems lecture,55
+R204,2026-10-23,09:00,10:30,Seminar,24
+R204,2026-10-23,11:00,12:30,Applied methods,26
+R204,2026-10-23,14:00,16:00,Workshop,22
+R310,2026-10-23,09:00,11:00,Programming practical,22
+R310,2026-10-23,13:00,15:00,Computing lab,21
+R405,2026-10-23,11:00,12:30,Peer tutoring,8
+R502,2026-10-23,08:30,12:00,Office hours,6
+R502,2026-10-23,13:30,16:30,Faculty work,7
+R206,2026-10-23,09:30,11:00,Project clinic,14
+R206,2026-10-23,13:00,14:30,Design workshop,18
+R101,2026-10-26,10:00,12:00,Foundations lecture,63
+R101,2026-10-26,14:00,15:30,Systems lecture,55
+R204,2026-10-26,09:00,10:30,Seminar,24
+R204,2026-10-26,11:00,12:30,Applied methods,26
+R204,2026-10-26,14:00,16:00,Workshop,22
+R310,2026-10-26,09:00,11:00,Programming practical,22
+R310,2026-10-26,13:00,15:00,Computing lab,21
+R405,2026-10-26,11:00,12:30,Peer tutoring,8
+R405,2026-10-26,15:00,16:00,Study session,11
+R502,2026-10-26,08:30,12:00,Office hours,6
+R502,2026-10-26,13:30,16:30,Faculty work,7
+R206,2026-10-26,09:30,11:00,Project clinic,14
+R206,2026-10-26,13:00,14:30,Design workshop,18
+R101,2026-10-27,10:00,12:00,Foundations lecture,63
+R101,2026-10-27,14:00,15:30,Systems lecture,55
+R204,2026-10-27,09:00,10:30,Seminar,24
+R204,2026-10-27,11:00,12:30,Applied methods,26
+R204,2026-10-27,14:00,16:00,Workshop,22
+R310,2026-10-27,09:00,11:00,Programming practical,22
+R310,2026-10-27,13:00,15:00,Computing lab,21
+R405,2026-10-27,11:00,12:30,Peer tutoring,8
+R405,2026-10-27,15:00,16:00,Study session,11
+R502,2026-10-27,08:30,12:00,Office hours,6
+R502,2026-10-27,13:30,16:30,Faculty work,7
+R206,2026-10-27,09:30,11:00,Project clinic,14
+R206,2026-10-27,13:00,14:30,Design workshop,18
+R101,2026-10-28,10:00,12:00,Foundations lecture,63
+R101,2026-10-28,14:00,15:30,Systems lecture,55
+R204,2026-10-28,09:00,10:30,Seminar,24
+R204,2026-10-28,11:00,12:30,Applied methods,26
+R204,2026-10-28,14:00,16:00,Workshop,22
+R310,2026-10-28,09:00,11:00,Programming practical,22
+R310,2026-10-28,13:00,15:00,Computing lab,21
+R405,2026-10-28,11:00,12:30,Peer tutoring,8
+R502,2026-10-28,08:30,12:00,Office hours,6
+R502,2026-10-28,13:30,16:30,Faculty work,7
+R206,2026-10-28,09:30,11:00,Project clinic,14
+R206,2026-10-28,13:00,14:30,Design workshop,18
+R101,2026-10-29,10:00,12:00,Foundations lecture,63
+R101,2026-10-29,14:00,15:30,Systems lecture,55
+R204,2026-10-29,09:00,10:30,Seminar,24
+R204,2026-10-29,11:00,12:30,Applied methods,26
+R204,2026-10-29,14:00,16:00,Workshop,22
+R310,2026-10-29,09:00,11:00,Programming practical,22
+R310,2026-10-29,13:00,15:00,Computing lab,21
+R405,2026-10-29,11:00,12:30,Peer tutoring,8
+R405,2026-10-29,15:00,16:00,Study session,11
+R502,2026-10-29,08:30,12:00,Office hours,6
+R502,2026-10-29,13:30,16:30,Faculty work,7
+R206,2026-10-29,09:30,11:00,Project clinic,14
+R206,2026-10-29,13:00,14:30,Design workshop,18
+R101,2026-10-30,10:00,12:00,Foundations lecture,63
+R101,2026-10-30,14:00,15:30,Systems lecture,55
+R204,2026-10-30,09:00,10:30,Seminar,24
+R204,2026-10-30,11:00,12:30,Applied methods,26
+R204,2026-10-30,14:00,16:00,Workshop,22
+R310,2026-10-30,09:00,11:00,Programming practical,22
+R310,2026-10-30,13:00,15:00,Computing lab,21
+R405,2026-10-30,11:00,12:30,Peer tutoring,8
+R502,2026-10-30,08:30,12:00,Office hours,6
+R502,2026-10-30,13:30,16:30,Faculty work,7
+R206,2026-10-30,09:30,11:00,Project clinic,14
+R206,2026-10-30,13:00,14:30,Design workshop,18
+R101,2026-11-02,10:00,12:00,Foundations lecture,63
+R101,2026-11-02,14:00,15:30,Systems lecture,55
+R204,2026-11-02,09:00,10:30,Seminar,24
+R204,2026-11-02,11:00,12:30,Applied methods,26
+R204,2026-11-02,14:00,16:00,Workshop,22
+R310,2026-11-02,09:00,11:00,Programming practical,22
+R310,2026-11-02,13:00,15:00,Computing lab,21
+R405,2026-11-02,11:00,12:30,Peer tutoring,8
+R405,2026-11-02,15:00,16:00,Study session,11
+R502,2026-11-02,08:30,12:00,Office hours,6
+R502,2026-11-02,13:30,16:30,Faculty work,7
+R206,2026-11-02,09:30,11:00,Project clinic,14
+R206,2026-11-02,13:00,14:30,Design workshop,18
+R101,2026-11-03,10:00,12:00,Foundations lecture,63
+R101,2026-11-03,14:00,15:30,Systems lecture,55
+R204,2026-11-03,09:00,10:30,Seminar,24
+R204,2026-11-03,11:00,12:30,Applied methods,26
+R204,2026-11-03,14:00,16:00,Workshop,22
+R310,2026-11-03,09:00,11:00,Programming practical,22
+R310,2026-11-03,13:00,15:00,Computing lab,21
+R405,2026-11-03,11:00,12:30,Peer tutoring,8
+R405,2026-11-03,15:00,16:00,Study session,11
+R502,2026-11-03,08:30,12:00,Office hours,6
+R502,2026-11-03,13:30,16:30,Faculty work,7
+R206,2026-11-03,09:30,11:00,Project clinic,14
+R206,2026-11-03,13:00,14:30,Design workshop,18
+R101,2026-11-04,10:00,12:00,Foundations lecture,63
+R101,2026-11-04,14:00,15:30,Systems lecture,55
+R204,2026-11-04,09:00,10:30,Seminar,24
+R204,2026-11-04,11:00,12:30,Applied methods,26
+R204,2026-11-04,14:00,16:00,Workshop,22
+R310,2026-11-04,09:00,11:00,Programming practical,22
+R310,2026-11-04,13:00,15:00,Computing lab,21
+R405,2026-11-04,11:00,12:30,Peer tutoring,8
+R502,2026-11-04,08:30,12:00,Office hours,6
+R502,2026-11-04,13:30,16:30,Faculty work,7
+R206,2026-11-04,09:30,11:00,Project clinic,14
+R206,2026-11-04,13:00,14:30,Design workshop,18
+R101,2026-11-05,10:00,12:00,Foundations lecture,63
+R101,2026-11-05,14:00,15:30,Systems lecture,55
+R204,2026-11-05,09:00,10:30,Seminar,24
+R204,2026-11-05,11:00,12:30,Applied methods,26
+R204,2026-11-05,14:00,16:00,Workshop,22
+R310,2026-11-05,09:00,11:00,Programming practical,22
+R310,2026-11-05,13:00,15:00,Computing lab,21
+R405,2026-11-05,11:00,12:30,Peer tutoring,8
+R405,2026-11-05,15:00,16:00,Study session,11
+R502,2026-11-05,08:30,12:00,Office hours,6
+R502,2026-11-05,13:30,16:30,Faculty work,7
+R206,2026-11-05,09:30,11:00,Project clinic,14
+R206,2026-11-05,13:00,14:30,Design workshop,18
+R101,2026-11-06,10:00,12:00,Foundations lecture,63
+R101,2026-11-06,14:00,15:30,Systems lecture,55
+R204,2026-11-06,09:00,10:30,Seminar,24
+R204,2026-11-06,11:00,12:30,Applied methods,26
+R204,2026-11-06,14:00,16:00,Workshop,22
+R310,2026-11-06,09:00,11:00,Programming practical,22
+R310,2026-11-06,13:00,15:00,Computing lab,21
+R405,2026-11-06,11:00,12:30,Peer tutoring,8
+R502,2026-11-06,08:30,12:00,Office hours,6
+R502,2026-11-06,13:30,16:30,Faculty work,7
+R206,2026-11-06,09:30,11:00,Project clinic,14
+R206,2026-11-06,13:00,14:30,Design workshop,18
+R101,2026-11-09,10:00,12:00,Foundations lecture,63
+R101,2026-11-09,14:00,15:30,Systems lecture,55
+R204,2026-11-09,09:00,10:30,Seminar,24
+R204,2026-11-09,11:00,12:30,Applied methods,26
+R204,2026-11-09,14:00,16:00,Workshop,22
+R310,2026-11-09,09:00,11:00,Programming practical,22
+R310,2026-11-09,13:00,15:00,Computing lab,21
+R405,2026-11-09,11:00,12:30,Peer tutoring,8
+R405,2026-11-09,15:00,16:00,Study session,11
+R502,2026-11-09,08:30,12:00,Office hours,6
+R502,2026-11-09,13:30,16:30,Faculty work,7
+R206,2026-11-09,09:30,11:00,Project clinic,14
+R206,2026-11-09,13:00,14:30,Design workshop,18
+R101,2026-11-10,10:00,12:00,Foundations lecture,63
+R101,2026-11-10,14:00,15:30,Systems lecture,55
+R204,2026-11-10,09:00,10:30,Seminar,24
+R204,2026-11-10,11:00,12:30,Applied methods,26
+R204,2026-11-10,14:00,16:00,Workshop,22
+R310,2026-11-10,09:00,11:00,Programming practical,22
+R310,2026-11-10,13:00,15:00,Computing lab,21
+R405,2026-11-10,11:00,12:30,Peer tutoring,8
+R405,2026-11-10,15:00,16:00,Study session,11
+R502,2026-11-10,08:30,12:00,Office hours,6
+R502,2026-11-10,13:30,16:30,Faculty work,7
+R206,2026-11-10,09:30,11:00,Project clinic,14
+R206,2026-11-10,13:00,14:30,Design workshop,18
+R101,2026-11-11,10:00,12:00,Foundations lecture,63
+R101,2026-11-11,14:00,15:30,Systems lecture,55
+R204,2026-11-11,09:00,10:30,Seminar,24
+R204,2026-11-11,11:00,12:30,Applied methods,26
+R204,2026-11-11,14:00,16:00,Workshop,22
+R310,2026-11-11,09:00,11:00,Programming practical,22
+R310,2026-11-11,13:00,15:00,Computing lab,21
+R405,2026-11-11,11:00,12:30,Peer tutoring,8
+R502,2026-11-11,08:30,12:00,Office hours,6
+R502,2026-11-11,13:30,16:30,Faculty work,7
+R206,2026-11-11,09:30,11:00,Project clinic,14
+R206,2026-11-11,13:00,14:30,Design workshop,18
+R101,2026-11-12,10:00,12:00,Foundations lecture,63
+R101,2026-11-12,14:00,15:30,Systems lecture,55
+R204,2026-11-12,09:00,10:30,Seminar,24
+R204,2026-11-12,11:00,12:30,Applied methods,26
+R204,2026-11-12,14:00,16:00,Workshop,22
+R310,2026-11-12,09:00,11:00,Programming practical,22
+R310,2026-11-12,13:00,15:00,Computing lab,21
+R405,2026-11-12,11:00,12:30,Peer tutoring,8
+R405,2026-11-12,15:00,16:00,Study session,11
+R502,2026-11-12,08:30,12:00,Office hours,6
+R502,2026-11-12,13:30,16:30,Faculty work,7
+R206,2026-11-12,09:30,11:00,Project clinic,14
+R206,2026-11-12,13:00,14:30,Design workshop,18
+R101,2026-11-13,10:00,12:00,Foundations lecture,63
+R101,2026-11-13,14:00,15:30,Systems lecture,55
+R204,2026-11-13,09:00,10:30,Seminar,24
+R204,2026-11-13,11:00,12:30,Applied methods,26
+R204,2026-11-13,14:00,16:00,Workshop,22
+R310,2026-11-13,09:00,11:00,Programming practical,22
+R310,2026-11-13,13:00,15:00,Computing lab,21
+R405,2026-11-13,11:00,12:30,Peer tutoring,8
+R502,2026-11-13,08:30,12:00,Office hours,6
+R502,2026-11-13,13:30,16:30,Faculty work,7
+R206,2026-11-13,09:30,11:00,Project clinic,14
+R206,2026-11-13,13:00,14:30,Design workshop,18
+R101,2026-11-16,10:00,12:00,Foundations lecture,63
+R101,2026-11-16,14:00,15:30,Systems lecture,55
+R204,2026-11-16,09:00,10:30,Seminar,24
+R204,2026-11-16,11:00,12:30,Applied methods,26
+R204,2026-11-16,14:00,16:00,Workshop,22
+R310,2026-11-16,09:00,11:00,Programming practical,22
+R310,2026-11-16,13:00,15:00,Computing lab,21
+R405,2026-11-16,11:00,12:30,Peer tutoring,8
+R405,2026-11-16,15:00,16:00,Study session,11
+R502,2026-11-16,08:30,12:00,Office hours,6
+R502,2026-11-16,13:30,16:30,Faculty work,7
+R206,2026-11-16,09:30,11:00,Project clinic,14
+R206,2026-11-16,13:00,14:30,Design workshop,18
+R101,2026-11-17,10:00,12:00,Foundations lecture,63
+R101,2026-11-17,14:00,15:30,Systems lecture,55
+R204,2026-11-17,09:00,10:30,Seminar,24
+R204,2026-11-17,11:00,12:30,Applied methods,26
+R204,2026-11-17,14:00,16:00,Workshop,22
+R310,2026-11-17,09:00,11:00,Programming practical,22
+R310,2026-11-17,13:00,15:00,Computing lab,21
+R405,2026-11-17,11:00,12:30,Peer tutoring,8
+R405,2026-11-17,15:00,16:00,Study session,11
+R502,2026-11-17,08:30,12:00,Office hours,6
+R502,2026-11-17,13:30,16:30,Faculty work,7
+R206,2026-11-17,09:30,11:00,Project clinic,14
+R206,2026-11-17,13:00,14:30,Design workshop,18
+R101,2026-11-18,10:00,12:00,Foundations lecture,63
+R101,2026-11-18,14:00,15:30,Systems lecture,55
+R204,2026-11-18,09:00,10:30,Seminar,24
+R204,2026-11-18,11:00,12:30,Applied methods,26
+R204,2026-11-18,14:00,16:00,Workshop,22
+R310,2026-11-18,09:00,11:00,Programming practical,22
+R310,2026-11-18,13:00,15:00,Computing lab,21
+R405,2026-11-18,11:00,12:30,Peer tutoring,8
+R502,2026-11-18,08:30,12:00,Office hours,6
+R502,2026-11-18,13:30,16:30,Faculty work,7
+R206,2026-11-18,09:30,11:00,Project clinic,14
+R206,2026-11-18,13:00,14:30,Design workshop,18
+R101,2026-11-19,10:00,12:00,Foundations lecture,63
+R101,2026-11-19,14:00,15:30,Systems lecture,55
+R204,2026-11-19,09:00,10:30,Seminar,24
+R204,2026-11-19,11:00,12:30,Applied methods,26
+R204,2026-11-19,14:00,16:00,Workshop,22
+R310,2026-11-19,09:00,11:00,Programming practical,22
+R310,2026-11-19,13:00,15:00,Computing lab,21
+R405,2026-11-19,11:00,12:30,Peer tutoring,8
+R405,2026-11-19,15:00,16:00,Study session,11
+R502,2026-11-19,08:30,12:00,Office hours,6
+R502,2026-11-19,13:30,16:30,Faculty work,7
+R206,2026-11-19,09:30,11:00,Project clinic,14
+R206,2026-11-19,13:00,14:30,Design workshop,18
+R101,2026-11-20,10:00,12:00,Foundations lecture,63
+R101,2026-11-20,14:00,15:30,Systems lecture,55
+R204,2026-11-20,09:00,10:30,Seminar,24
+R204,2026-11-20,11:00,12:30,Applied methods,26
+R204,2026-11-20,14:00,16:00,Workshop,22
+R310,2026-11-20,09:00,11:00,Programming practical,22
+R310,2026-11-20,13:00,15:00,Computing lab,21
+R405,2026-11-20,11:00,12:30,Peer tutoring,8
+R502,2026-11-20,08:30,12:00,Office hours,6
+R502,2026-11-20,13:30,16:30,Faculty work,7
+R206,2026-11-20,09:30,11:00,Project clinic,14
+R206,2026-11-20,13:00,14:30,Design workshop,18

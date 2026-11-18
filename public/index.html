@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a27">
+  <meta name="description" content="A six-room simulated campus energy and comfort dashboard.">
+  <title>CampusCool AI | Facilities dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./dashboard.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">❄</span><span>CampusCool <strong>AI</strong></span></div>
+      <div class="top-label">LIWA UNIVERSITY <span> / </span> FACILITIES DEMO</div>
+      <nav aria-label="Dashboard resources">
+        <button type="button" data-open="evidence">Evidence &amp; data</button>
+        <button type="button" data-open="impact">Impact &amp; assumptions</button>
+        <button type="button" id="theme" aria-label="Dark mode" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☾</span> <span id="theme-label" aria-hidden="true">Dark</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="dashboard" aria-busy="true">
+    <section class="hero" aria-labelledby="title">
+      <div><p class="eyebrow"><span class="status-dot"></span> Synthetic campus scenario</p><h1 id="title">Facilities dashboard</h1><p>Cooling and lighting decisions across six campus rooms.</p></div>
+      <button class="primary demo-launch" id="judge" type="button"><span aria-hidden="true">▷</span> <span>Run judge demo</span></button>
+    </section>
+    <p id="load-state" role="status">Loading the local campus dataset…</p>
+    <div id="workflow" hidden>
+      <section class="panel playback" aria-label="Simulation controls">
+        <div class="clock-block"><span class="eyebrow">Simulation clock · GST</span><div><time id="clock"></time><span id="play-state" class="pill"></span></div></div>
+        <div class="transport">
+          <button type="button" class="square" id="play" aria-label="Play simulation" title="Play simulation">▶</button>
+          <button type="button" id="step">Step +15 min</button>
+          <label class="sr-only" for="speed">Playback speed</label>
+          <select id="speed" title="Playback speed"><option value="1500">1×</option><option value="500">3×</option><option value="150">10×</option></select>
+          <button type="button" id="reset" title="Return to the opening decision and clear actions">Reset</button>
+          <label class="toggle"><input type="checkbox" id="auto"><span>Auto</span></label>
+        </div>
+        <div class="timeline"><label class="sr-only" for="timeline">Simulation timeline</label><input type="range" id="timeline" min="0" max="672" value="41"><div><span>16 Nov · 00:00</span><span>23 Nov · 00:00</span></div></div>
+      </section>
+
+      <section class="demo-strip" id="demo-strip" aria-label="Judge demo moments">
+        <div class="moment-links" id="moments"></div>
+        <div class="moment-guide"><p id="moment-note"></p><button class="compact" type="button" id="moment-next" hidden></button></div>
+      </section>
+      <section class="metrics" id="metrics" aria-label="Campus totals"></section>
+
+      <div class="workspace">
+        <section class="panel rooms" aria-labelledby="rooms-title">
+          <div class="section-title"><h2 id="rooms-title">Campus rooms</h2><span class="count">6 zones</span></div>
+          <div id="room-list" class="room-list"></div>
+        </section>
+        <section class="panel detail" id="room-detail" aria-label="Selected room details"></section>
+      </div>
+
+      <div class="reports">
+        <section class="panel report" aria-labelledby="energy-title">
+          <div class="section-title"><div><p class="eyebrow">Simulated results</p><h2 id="energy-title">Daily energy comparison</h2></div><button type="button" id="export" class="compact"><span aria-hidden="true">↓</span> Export CSV</button></div>
+          <div id="energy"></div>
+        </section>
+        <section class="panel report" aria-labelledby="log-title">
+          <div class="section-title"><div><p class="eyebrow">Operations</p><h2 id="log-title">Alert &amp; action log</h2></div></div>
+          <div id="activity"></div>
+        </section>
+      </div>
+    </div>
+    <footer>CampusCool AI <span>·</span> Synthetic data and simulated equipment control <span>·</span> Abu Dhabi local time, UTC+04:00</footer>
+  </main>
+
+  <dialog id="evidence" aria-labelledby="evidence-title">
+    <div class="dialog-head"><h2 id="evidence-title">Evidence &amp; data</h2><form method="dialog"><button aria-label="Close evidence">✕</button></form></div>
+    <div class="dialog-content">
+      <h3>Held-out occupancy forecast</h3>
+      <p id="scores">Loading evaluation…</p>
+      <p>Presence means at least one sensed occupant at the target timestamp. The model uses valid 15-minute readings from 12 Oct–15 Nov 2026, grouped by room, weekday, hour and booking status. Six sample-equivalents from the room’s broader booking-status rate smooth each group. The timetable-only predictor assigns 100% to booked intervals and 0% otherwise. Brier score averages squared probability error. Lower is better.</p>
+      <h3>Prototype control thresholds</h3>
+      <p>Vacancy requires two consecutive valid zeros in the current booking when one exists. Discretionary overrides must be at least 30 minutes apart. Confirmed occupancy and loss of sensor data can end a setback immediately. Pre-cooling needs an arrival probability of at least 65% within 60 minutes and a projected temperature more than 0.7 °C above the occupied setpoint. Occupied lighting uses available daylight against each room’s task target.</p>
+      <h3>Thermal model &amp; comparison</h3>
+      <p>Both policies begin at the same indoor temperature with the compressor off. They see the same outdoor conditions, daylight and simulated occupants. Each 15-minute interval uses three five-minute thermostat steps and a ±0.25 °C deadband. Heat gain is room conductance × (outdoor − indoor) plus 0.105 kW per occupant. An active compressor removes electrical kW × 2.8 in thermal kW. Temperature change is net thermal kW × step hours ÷ room thermal capacity. Average electrical kW × 0.25 hours gives interval kWh.</p>
+      <p>The fixed policy uses assumed weekday operating hours, occupied thermostat setpoints and ordinary lighting hours. Controls change only the adaptive trajectory. End-of-interval temperature determines 15 occupied room-minutes outside the comfort band when at least one simulated occupant is present. Near-term demand estimates average electric cooling power to reach the setpoint, using current outdoor conditions and the forecast horizon.</p>
+      <h3>Data dictionary</h3>
+      <div id="dictionary"></div>
+      <h3>Inputs for a facilities pilot</h3>
+      <p>Provide an official timetable export, the room-to-HVAC zone map, interval meter readings for cooling and lighting, and current HVAC and lighting schedules and setpoints. Confirm sensor coverage, tariffs, emissions factors, costs and comfort requirements before drawing campus conclusions. All shown results come from the synthetic prototype.</p>
+    </div>
+  </dialog>
+
+  <dialog id="impact" aria-labelledby="impact-title">
+    <div class="dialog-head"><h2 id="impact-title">Impact &amp; assumptions</h2><form method="dialog"><button aria-label="Close impact">✕</button></form></div>
+    <div class="dialog-content">
+      <p>Six-room estimate using editable illustrative inputs for an Abu Dhabi pilot scenario (November 2026). Tariff, emissions and pilot costs are scenario assumptions. Hosting is separate and modeled at AED 0.</p>
+      <div id="assumptions"></div>
+      <div id="impact-results"></div>
+      <p class="fine">Avoided cost = saved kWh × tariff. Avoided operational emissions = saved kWh × grid factor. Annual kWh = mean saved kWh across complete representative weekdays × comparable days per year. Annual net = annual avoided cost − annual running cost. Simple payback = upfront pilot cost ÷ positive annual net.</p>
+    </div>
+  </dialog>
+</body>
+</html>
