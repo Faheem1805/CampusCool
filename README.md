@@ -8,7 +8,9 @@ Liwa University hackathon prototype for cooling and lighting decisions across si
 python -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000/). Any static HTTP server can serve `public/`. The Netlify publish directory is `public` and requires no build command. The app uses no external assets or services. Light mode is the default. The header toggle remembers the theme on the same browser and origin.
+Open [the local dashboard](http://127.0.0.1:8000/). Any static HTTP server can serve `public/`. The app uses no external assets or services. Light mode is the default. The header toggle remembers the theme on the same browser and origin.
+
+For Vercel, import `Faheem1805/CampusCool` with the repository root as the root directory. `vercel.json` publishes `public/` as a static site. The project needs no build command or environment variables.
 
 ```sh
 python scripts/generate_data.py --seed 42
