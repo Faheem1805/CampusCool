@@ -123,7 +123,7 @@
   .scene-outcome span { font-size: .69rem; }
   .stage { gap: 5px; }
   .stage-room { border-radius: 8px; }
-  .stage-heading { padding: 7px 7px 0; min-height: 47px; }
+  .stage-heading { display: grid; grid-template-columns: 1fr; align-content: start; padding: 7px 7px 0; min-height: 47px; }
   .stage-heading h2 { font-size: .77rem; }
   .stage-heading h2 span { width: 5px; height: 5px; }
   .stage-status { padding: 5px 7px; font-size: .74rem; }
