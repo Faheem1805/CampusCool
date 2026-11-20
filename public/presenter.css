@@ -95,7 +95,7 @@ h2 { font-size: clamp(.75rem, 1.85vw, 1.06rem); }
 .adaptive-room strong { color: var(--mint); }
 .comparison canvas {
   width: 100%;
-  height: clamp(74px, min(20vw, 36vh), 320px);
+  height: clamp(74px, min(20vw, 33vh, calc(100svh - 520px)), 320px);
   display: block;
 }
 .room-status {
