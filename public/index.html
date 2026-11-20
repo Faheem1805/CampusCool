@@ -30,18 +30,29 @@
           <article class="comparison fixed-room">
             <header><h2>Fixed schedule</h2><strong id="fixed-temp"></strong></header>
             <canvas id="fixed-canvas" width="640" height="320" role="img"></canvas>
-            <p class="room-status" id="fixed-status"></p>
+            <footer class="room-controls">
+              <button type="button" class="fullscreen" id="fixed-fullscreen" aria-label="View Fixed schedule fullscreen" title="Fullscreen">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+              </button>
+              <p class="room-status" id="fixed-status"></p>
+            </footer>
           </article>
           <article class="comparison adaptive-room">
             <header><h2>CampusCool</h2><strong id="adaptive-temp"></strong></header>
             <canvas id="adaptive-canvas" width="640" height="320" role="img"></canvas>
-            <p class="room-status" id="adaptive-status"></p>
+            <footer class="room-controls">
+              <button type="button" class="fullscreen" id="adaptive-fullscreen" aria-label="View CampusCool fullscreen" title="Fullscreen">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+              </button>
+              <p class="room-status" id="adaptive-status"></p>
+            </footer>
           </article>
           <div class="network" aria-hidden="true"><canvas id="network" width="220" height="168"></canvas></div>
         </div>
         <div class="playback">
           <button type="button" id="play"><span id="play-icon" aria-hidden="true">▶</span> <span id="play-label">Play</span></button>
           <progress id="progress" value="0" max="1" aria-label="Scenario progress"></progress>
+          <input type="range" id="loop-slider" min="0" max="192" value="0" aria-label="Two-day simulation timeline" hidden>
           <p id="clock"></p>
         </div>
       </section>
@@ -61,9 +72,20 @@
       </section>
 
       <footer class="scene-log" aria-label="Current scenario log">
-        <span class="log-label">Scene log</span><span id="event"></span><strong id="scene-savings"></strong>
+        <span class="log-label" id="log-label">Scene log</span><span id="event"></span><strong id="scene-savings"></strong>
+        <button type="button" id="financial-open" class="financial-open" aria-haspopup="dialog">Financial breakdown analysis</button>
       </footer>
     </div>
   </main>
+  <dialog id="financial" aria-labelledby="financial-title">
+    <header>
+      <h2 id="financial-title">Financial breakdown analysis</h2>
+      <form method="dialog"><button type="submit" class="fullscreen" aria-label="Close financial breakdown" autofocus>×</button></form>
+    </header>
+    <p>Six-room pilot estimate based on assumed real-world equipment, labor, maintenance and electricity costs.</p>
+    <dl id="financial-values"></dl>
+    <p id="financial-basis"></p>
+  </dialog>
+  <dialog id="room-fullscreen" aria-label="Fullscreen simulation"></dialog>
 </body>
 </html>

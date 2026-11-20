@@ -1,5 +1,5 @@
 import { STEPS_PER_DAY, evolve, fixedCommand, isoAt, makeDataset } from './model.mjs';
-import { LOOP_HOLD, PLAY_INTERVAL, SCENARIOS, makePresentation } from './presentation.mjs';
+import { LOOP_HOLD, LOOP_INTERVAL, PLAY_INTERVAL, SCENARIOS, makePresentation } from './presentation.mjs';
 import { createRoomScene } from './room-scene.mjs';
 
 const element = (id) => document.getElementById(id);
@@ -11,12 +11,12 @@ const roomViews = ['fixed', 'adaptive'].map((id) => ({
   canvas: element(`${id}-canvas`),
   temperature: element(`${id}-temp`),
   status: element(`${id}-status`),
+  fullscreen: element(`${id}-fullscreen`),
   draw: createRoomScene(element(`${id}-canvas`)),
 }));
 
 let presentation;
 let activeTab = 0;
-let activeScene = 0;
 let frameIndex = 0;
 let timer;
 const loopTab = SCENARIOS.length;
@@ -127,16 +127,45 @@ function showImpact() {
   element('annual').textContent = money(estimate.net);
   element('payback').textContent = estimate.payback == null ? '—' : `${estimate.payback.toFixed(1)} yr`;
   element('assumptions').textContent = `${money(assumptions.tariff, 2)}/kWh · ${assumptions.days} days/yr · ${money(estimate.upfront)} setup · ${money(estimate.running)}/yr upkeep`;
+  const values = [
+    ['Equipment and commissioning', money(estimate.upfront - estimate.installation)],
+    ['Installation labor', money(estimate.installation)],
+    ['Total upfront cost', money(estimate.upfront)],
+    ['Annual maintenance', money(estimate.running)],
+    ['Annual electricity savings', money(estimate.avoided)],
+    ['Annual net savings', money(estimate.net)],
+    ['Simple payback', estimate.payback == null ? 'No payback' : `${estimate.payback.toFixed(1)} years`],
+  ];
+  element('financial-values').replaceChildren(...values.map(([label, value]) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const amount = document.createElement('dd');
+    term.textContent = label;
+    amount.textContent = value;
+    row.append(term, amount);
+    return row;
+  }));
+  element('financial-basis').textContent = `Modeled electricity savings at ${money(assumptions.tariff, 2)}/kWh across ${assumptions.days} operating days per year.`;
 }
 
+const isLoop = () => activeTab === loopTab;
+const lastFrame = () => (isLoop() ? presentation.loop : presentation.scenes[activeTab].frames).length - 1;
+
 function render() {
-  const scene = presentation.scenes[activeScene];
-  const frame = scene.frames[frameIndex];
+  const loop = isLoop();
+  const entry = loop ? presentation.loop[frameIndex] : null;
+  const sceneIndex = entry?.sceneIndex ?? activeTab;
+  const scene = presentation.scenes[sceneIndex];
+  const frame = entry?.frame ?? scene.frames[frameIndex];
+  const room = entry?.room ?? scene.room;
   const { state, saved, tick } = frame;
-  const departing = activeScene === 3;
+  const departing = sceneIndex === 3;
   const switchedOff = departing && !state.command.lights;
-  let action = scene.action;
-  if (activeScene === 1 && state.mode !== 'precool') action = 'Ready for class';
+  let action = scene?.action ?? ({
+    precool: 'Pre-cool the room',
+    setback: 'Set back cooling',
+  }[state.mode] ?? (state.command.setpoint == null ? 'Cooling off' : 'Maintain cooling'));
+  if (sceneIndex === 1 && state.mode !== 'precool') action = 'Ready for class';
   if (departing && !switchedOff) action = state.row.occupancy_count > 0 ? 'Maintain cooling' : 'Check for vacancy';
   const event = [
     'Cooling reduced across the empty campus',
@@ -144,25 +173,38 @@ function render() {
     'Thermostat maintains the classroom target',
     switchedOff ? 'CampusCool switched off the lights automatically'
       : state.row.occupancy_count > 0 ? 'Class is finishing' : 'Room empty · Lights still on',
-  ][activeScene];
+  ][sceneIndex] ?? 'Automatic cooling and lighting';
 
-  element('title').textContent = scene.title;
-  element('scene-room').textContent = scene.scope;
+  element('title').textContent = scene?.title ?? 'Campus operations';
+  element('scene-room').textContent = scene?.scope ?? room.display_name;
   element('action').textContent = action;
-  element('clock').textContent = `Day ${Math.floor(tick / STEPS_PER_DAY) + 1} · ${isoAt(tick).slice(11, 16)}`;
-  element('progress').max = scene.frames.length - 1;
-  element('progress').value = frameIndex;
+  const clock = loop && tick === 2 * STEPS_PER_DAY
+    ? 'Day 2 · 24:00'
+    : `Day ${Math.floor(tick / STEPS_PER_DAY) + 1} · ${isoAt(tick).slice(11, 16)}`;
+  element('clock').textContent = clock;
+  element('progress').hidden = loop;
+  const slider = element('loop-slider');
+  slider.hidden = !loop;
+  if (loop) {
+    slider.value = frameIndex;
+    slider.setAttribute('aria-valuetext', clock);
+  } else {
+    element('progress').max = lastFrame();
+    element('progress').value = frameIndex;
+  }
+  element('log-label').textContent = loop ? 'Two-day log' : 'Scene log';
   element('event').textContent = event;
   const extra = saved < -0.005;
   element('scene-savings').textContent = `${Math.abs(saved).toFixed(2)} kWh ${extra ? 'extra' : 'saved'} · ${money(Math.abs(saved) * presentation.assumptions.tariff, 2)}`;
   element('scene-savings').classList.toggle('extra', extra);
   element('play-icon').textContent = timer !== undefined ? 'Ⅱ' : '▶';
-  element('play-label').textContent = timer !== undefined ? 'Pause' : frameIndex === scene.frames.length - 1 ? 'Replay' : 'Play';
+  element('play-label').textContent = timer !== undefined ? 'Pause' : !loop && frameIndex === lastFrame() ? 'Replay' : 'Play';
   for (const button of element('moments').children) {
     button.setAttribute('aria-pressed', Number(button.dataset.tab) === activeTab);
   }
-  roomViews.forEach((view, index) => renderRoom(view, scene.room, frame, index === 0));
-  showNetwork(activeScene, !departing || switchedOff);
+  roomViews.forEach((view, index) => renderRoom(view, room, frame, index === 0));
+  const networkScene = sceneIndex >= 0 ? sceneIndex : state.mode === 'precool' ? 1 : state.row.occupancy_count > 0 ? 2 : 0;
+  showNetwork(networkScene, !departing || switchedOff);
 }
 
 function pause() {
@@ -171,31 +213,67 @@ function pause() {
 }
 
 function scheduleStep() {
-  const last = presentation.scenes[activeScene].frames.length - 1;
-  const finished = frameIndex === last;
-  if (finished && activeTab !== loopTab) {
+  const loop = isLoop();
+  const finished = frameIndex === lastFrame();
+  if (finished && !loop) {
     pause();
     return;
   }
+  const delay = finished ? LOOP_HOLD : loop && presentation.loop[frameIndex].sceneIndex < 0 ? LOOP_INTERVAL : PLAY_INTERVAL;
   timer = setTimeout(() => {
-    if (finished) {
-      activeScene = (activeScene + 1) % SCENARIOS.length;
-      frameIndex = 0;
-    } else {
-      frameIndex++;
-    }
+    frameIndex = finished ? 0 : frameIndex + 1;
     scheduleStep();
     render();
-  }, finished ? LOOP_HOLD : PLAY_INTERVAL);
+  }, delay);
 }
 
 function selectTab(index) {
   pause();
   activeTab = index;
-  activeScene = index === loopTab ? 0 : index;
   frameIndex = 0;
   if (index === loopTab) scheduleStep();
   render();
+}
+
+function bindFullscreen(view) {
+  const button = view.fullscreen;
+  const panel = button.closest('.comparison');
+  const dialog = element('room-fullscreen');
+  const label = button.getAttribute('aria-label');
+  const update = () => {
+    const expanded = document.fullscreenElement === panel || dialog.contains(panel);
+    button.setAttribute('aria-label', expanded ? 'Exit fullscreen' : label);
+    button.title = expanded ? 'Exit fullscreen' : 'Fullscreen';
+    button.setAttribute('aria-pressed', expanded);
+  };
+  document.addEventListener('fullscreenchange', update);
+  update();
+  button.onclick = async () => {
+    if (document.fullscreenElement === panel) {
+      await document.exitFullscreen();
+    } else if (dialog.contains(panel)) {
+      dialog.close();
+    } else {
+      if (document.fullscreenEnabled) {
+        try {
+          await panel.requestFullscreen();
+          return;
+        } catch {
+          // Embedded browsers can deny native fullscreen.
+        }
+      }
+      const position = document.createComment('room position');
+      panel.before(position);
+      dialog.append(panel);
+      dialog.addEventListener('close', () => {
+        position.replaceWith(panel);
+        update();
+        button.focus();
+      }, { once: true });
+      dialog.showModal();
+      update();
+    }
+  };
 }
 
 async function init() {
@@ -218,11 +296,21 @@ async function init() {
     if (timer !== undefined) {
       pause();
     } else {
-      if (activeTab !== loopTab && frameIndex === presentation.scenes[activeScene].frames.length - 1) frameIndex = 0;
+      if (!isLoop() && frameIndex === lastFrame()) frameIndex = 0;
       scheduleStep();
     }
     render();
   };
+  const slider = element('loop-slider');
+  slider.max = presentation.loop.length - 1;
+  slider.oninput = () => {
+    if (!isLoop()) return;
+    pause();
+    frameIndex = slider.valueAsNumber;
+    render();
+  };
+  roomViews.forEach(bindFullscreen);
+  element('financial-open').onclick = () => element('financial').showModal();
   element('workflow').hidden = false;
   element('load-state').hidden = true;
   element('dashboard').setAttribute('aria-busy', 'false');
