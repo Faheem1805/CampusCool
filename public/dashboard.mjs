@@ -277,12 +277,8 @@ function bindFullscreen(view) {
 }
 
 async function init() {
-  const files = await Promise.all(['room', 'timetable', 'sensor_reading'].map(async (name) => {
-    const response = await fetch(`./data/${name}.csv`);
-    if (!response.ok) throw new Error(`${name}.csv returned HTTP ${response.status}`);
-    return response.text();
-  }));
-  presentation = makePresentation(makeDataset(...files));
+  const { roomCsv, timetableCsv, sensorReadingCsv } = await import('./simulation-data.mjs');
+  presentation = makePresentation(makeDataset(roomCsv, timetableCsv, sensorReadingCsv));
   const tabs = [...SCENARIOS.map((scene) => scene.tab), 'Fast loop'];
   element('moments').replaceChildren(...tabs.map((label, index) => {
     const button = document.createElement('button');
